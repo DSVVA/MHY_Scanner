@@ -8,7 +8,7 @@
 		},
 		{
 			"name": "opencv",
-			"features": [ "world", "contrib" ]
+			"features": [ "world"]
 		},
 		{
 			"name": "openssl"

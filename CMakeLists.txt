@@ -37,6 +37,14 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(nlohmann_json)
 
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+set(ZXING_EXAMPLES OFF)
+FetchContent_Declare(
+	zxing-cpp
+    GIT_REPOSITORY https://github.com/zxing-cpp/zxing-cpp
+)
+FetchContent_MakeAvailable(zxing-cpp)
+
 find_package(unofficial-webview2 CONFIG REQUIRED)
 
 find_package(cpr CONFIG REQUIRED)
@@ -82,8 +90,8 @@ add_executable(${PROJECT_NAME}
 	"${CMAKE_SOURCE_DIR}/src/Core/CryptoKit.h"
 	"${CMAKE_SOURCE_DIR}/src/Core/LiveStreamLink.cpp"
 	"${CMAKE_SOURCE_DIR}/src/Core/LiveStreamLink.h"
-	"${CMAKE_SOURCE_DIR}/src/Core/QRScanner.cpp"
-	"${CMAKE_SOURCE_DIR}/src/Core/QRScanner.h"
+	
+	
 	"${CMAKE_SOURCE_DIR}/src/Core/ScreenScan.cpp"
 	"${CMAKE_SOURCE_DIR}/src/Core/ScreenScan.h"
 	"${CMAKE_SOURCE_DIR}/src/Core/ConfigDate.cpp"
@@ -119,6 +127,7 @@ set(PROJECT_LIBRARIES
 	${OpenCV_LIBS}
 	${FFMPEG_LIBS}
 	OpenSSL::Crypto
+	ZXing::ZXing
 )
 
 target_link_libraries(${PROJECT_NAME} PRIVATE ${PROJECT_LIBRARIES})

@@ -3,7 +3,10 @@
 #include <string>
 #include <string_view>
 
-#include "QRScanner.h"
+#include <ReadBarcode.h>
+#include <BarcodeFormat.h>
+#include <opencv2/opencv.hpp>
+
 #include "MhyApi.hpp"
 
 QRCodeForStream::QRCodeForStream(QObject* parent) :
@@ -82,19 +85,19 @@ void QRCodeForStream::LoginOfficial()
             cv::waitKey(1);
 #endif
             threadPool.tryStart([&, img = std::move(img)]() {
-                thread_local QRScanner qrScanners;
-                std::string str;
-                qrScanners.decodeSingle(img, str);
-                if (str.size() < 85)
+                auto result = ZXing::ReadBarcode({ img.data, img.cols, img.rows, ZXing::ImageFormat::BGRA, static_cast<int>(img.step) },
+                    ZXing::ReaderOptions().setFormats(ZXing::BarcodeFormat::QRCode));
+                const std::string& qrcodeText = result.text();
+                if (qrcodeText.size() < 85)
                 {
                     return;
                 }
-                std::string_view view(str.c_str() + 79, 3);
+                std::string_view view(qrcodeText.c_str() + 79, 3);
                 if (!setGameType.contains(view))
                 {
                     return;
                 }
-                const std::string_view ticket(str.data() + str.size() - 24, 24);
+                const std::string_view ticket(qrcodeText.c_str() + qrcodeText.size() - 24, 24);
                 setGameType[view]();
                 if (lastTicket == ticket)
                 {
@@ -167,18 +170,18 @@ void QRCodeForStream::LoginBH3BiliBili()
             cv::waitKey(1);
 #endif
             threadPool.tryStart([&, img = std::move(img)]() {
-                thread_local QRScanner qrScanners;
-                std::string str;
-                qrScanners.decodeSingle(img, str);
-                if (str.size() < 85)
+                auto result = ZXing::ReadBarcode({ img.data, img.cols, img.rows, ZXing::ImageFormat::BGRA, static_cast<int>(img.step) },
+                    ZXing::ReaderOptions().setFormats(ZXing::BarcodeFormat::QRCode));
+                const std::string& qrcodeText = result.text();
+                if (qrcodeText.size() < 85)
                 {
                     return;
                 }
-                if (std::string_view view(str.c_str() + 79, 3); view != "8F3")
+                if (std::string_view view(qrcodeText.c_str() + 79, 3); view != "8F3")
                 {
                     return;
                 }
-                const std::string& ticket = str.substr(str.length() - 24);
+                const std::string& ticket = qrcodeText.substr(qrcodeText.length() - 24);
                 if (lastTicket == ticket)
                 {
                     return;
