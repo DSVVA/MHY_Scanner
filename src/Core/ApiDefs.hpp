@@ -100,7 +100,7 @@ namespace takumi
 {
 constexpr compile_string base{ "https://api-takumi.mihoyo.com" };
 constexpr auto multi_token = base + compile_string{ "/auth/api/getMultiTokenByLoginTicket" };
-constexpr auto cookie_account_info = base + compile_string{ "/auth/api/getCookieAccountInfoBySToken" };
+constexpr auto action_ticket_stoken = base + compile_string{ "/auth/api/getActionTicketBySToken" };
 }
 
 namespace passport

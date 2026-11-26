@@ -70,17 +70,16 @@ inline cpr::Header GetRequestHeader()
     return headers;
 }
 
-inline bool CheckStokenValid(const std::string_view stoken, const std::string_view mid)
+inline bool CheckStokenValid(const std::string_view stoken, const std::string_view mid, const std::string_view uid)
 {
     cpr::Header headers{};
+    headers["Cookie"] = "stuid=" + std::string(uid) +
+                        ";stoken=" + std::string(stoken) +
+                        ";mid=" + std::string(mid);
 
-    headers["Cookie"] =
-        "stoken=" + std::string(stoken) +
-        ";mid=" + std::string(mid);
-
+    static constexpr std::string_view url = api::mhy::takumi::action_ticket_stoken;
     const auto response = cpr::Get(
-        cpr::Url{ api::mhy::takumi::cookie_account_info },
-        headers);
+        cpr::Url{ std::format("{}?{}", url, "action_type=game_role") }, headers);
 
     if (response.status_code != 200)
         return false;
