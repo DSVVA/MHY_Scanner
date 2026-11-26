@@ -108,22 +108,31 @@
      <rect>
       <x>110</x>
       <y>500</y>
-      <width>343</width>
+      <width>321</width>
       <height>18</height>
      </rect>
     </property>
     <layout class="QHBoxLayout" name="horizontalLayout">
      <item>
       <widget class="QLabel" name="label_2">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Expanding" vsizetype="Ignored">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
        <property name="text">
         <string>项目源码：</string>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
        </property>
       </widget>
      </item>
      <item>
       <widget class="QLabel" name="label">
        <property name="text">
-        <string>&lt;a href=&quot;https://github.com/Theresa-0328/MHY_Scanner&quot;&gt;https://github.com/Theresa-0328/MHY_Scanner</string>
+        <string>&lt;a href=&quot;https://github.com/DSVVA/MHY_Scanner&quot;&gt;https://github.com/DSVVA/MHY_Scanner</string>
        </property>
        <property name="scaledContents">
         <bool>false</bool>

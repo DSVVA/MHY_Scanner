@@ -40,7 +40,7 @@ enum class ScanRet
 
 enum class LoginQRCodeState
 {
-    Init = 0,
+    Created = 0,
     Scanned = 1,
     Confirmed = 2,
     Expired = 3
@@ -82,33 +82,25 @@ namespace hk4e
 {
 constexpr auto base = api_sdk + compile_string{ "/hk4e_cn" };
 constexpr auto qrcode_scan = base + compile_string{ "/combo/panda/qrcode/scan" };
-constexpr auto qrcode_confirm = base + compile_string{ "/combo/panda/qrcode/confirm" };
-
-constexpr compile_string sdk_base{ "https://hk4e-sdk.mihoyo.com/hk4e_cn" };
-constexpr auto qrcode_fetch = sdk_base + compile_string{ "/combo/panda/qrcode/fetch" };
-constexpr auto qrcode_query = sdk_base + compile_string{ "/combo/panda/qrcode/query" };
 }
 
 namespace hkrpg
 {
 constexpr auto base = api_sdk + compile_string{ "/hkrpg_cn" };
 constexpr auto qrcode_scan = base + compile_string{ "/combo/panda/qrcode/scan" };
-constexpr auto qrcode_confirm = base + compile_string{ "/combo/panda/qrcode/confirm" };
 }
 
 namespace nap
 {
 constexpr auto base = api_sdk + compile_string{ "/nap_cn" };
 constexpr auto qrcode_scan = base + compile_string{ "/combo/panda/qrcode/scan" };
-constexpr auto qrcode_confirm = base + compile_string{ "/combo/panda/qrcode/confirm" };
 }
 
 namespace takumi
 {
 constexpr compile_string base{ "https://api-takumi.mihoyo.com" };
 constexpr auto multi_token = base + compile_string{ "/auth/api/getMultiTokenByLoginTicket" };
-constexpr auto game_token = base + compile_string{ "/auth/api/getGameToken" };
-constexpr auto game_token_stoken = base + compile_string{ "/account/ma-cn-session/app/getTokenByGameToken" };
+constexpr auto cookie_account_info = base + compile_string{ "/auth/api/getCookieAccountInfoBySToken" };
 }
 
 namespace passport
@@ -116,6 +108,10 @@ namespace passport
 constexpr compile_string base{ "https://passport-api.mihoyo.com" };
 constexpr auto create_captcha = base + compile_string{ "/account/ma-cn-verifier/verifier/createLoginCaptcha" };
 constexpr auto login_by_mobile_captcha = base + compile_string{ "/account/ma-cn-passport/app/loginByMobileCaptcha" };
+constexpr auto create_qr_login = base + compile_string{ "/account/ma-cn-passport/app/createQRLogin" };
+constexpr auto query_qr_login_status = base + compile_string{ "/account/ma-cn-passport/app/queryQRLoginStatus" };
+constexpr auto scan_qrlogin = base + compile_string{ "/account/ma-cn-passport/app/scanQRLogin" };
+constexpr auto confirm_qrlogin = base + compile_string{ "/account/ma-cn-passport/app/confirmQRLogin" };
 }
 
 namespace mys

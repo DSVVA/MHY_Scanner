@@ -194,10 +194,3 @@ install(
 	DESTINATION
 	${Install_Directory}/plugins/styles
 )
-
-install(
-	DIRECTORY
-	ScanModel
-	DESTINATION
-	${Install_Directory}
-)

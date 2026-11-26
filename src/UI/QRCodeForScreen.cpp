@@ -13,8 +13,6 @@
 #include "ScreenScan.h"
 #include "ScreenShotDXGI.hpp"
 
-#define DELAYED 200
-
 QRCodeForScreen::QRCodeForScreen(QObject* parent) :
     QThread(parent),
     m_stop(false)
@@ -32,16 +30,17 @@ QRCodeForScreen::~QRCodeForScreen()
     this->wait();
 }
 
-void QRCodeForScreen::setLoginInfo(const std::string& uid, const std::string& token)
+void QRCodeForScreen::setLoginInfo1(const std::string& uid, const std::string& mid, const std::string& token)
 {
     this->uid = uid;
-    this->gameToken = token;
+    this->stoken = token;
+    this->mid = mid;
 }
 
 void QRCodeForScreen::setLoginInfo(const std::string& uid, const std::string& token, const std::string& name)
 {
     this->uid = uid;
-    this->gameToken = token;
+    this->stoken = token;
     this->m_name = name;
 }
 
@@ -61,15 +60,16 @@ void QRCodeForScreen::LoginOfficial()
     {
         screenshotdxgi.getFrame(100);
         screenshotdxgi.copyFrameToBuffer(&mBuffer, mBufferSize);
-        cv::Mat img;
-        cv::resize(cv::Mat(h, w, CV_8UC4, mBuffer), img, { 1280, 720 });
+        cv::Mat img = cv::Mat(h, w, CV_8UC4, mBuffer).clone();
 #ifndef SHOW
         cv::imshow("Video_Stream", img);
         cv::waitKey(1);
 #endif
         threadPool.tryStart([&, img = std::move(img)]() {
             auto result = ZXing::ReadBarcode({ img.data, img.cols, img.rows, ZXing::ImageFormat::BGRA, static_cast<int>(img.step) },
-                ZXing::ReaderOptions().setFormats(ZXing::BarcodeFormat::QRCode));
+                                             ZXing::ReaderOptions()
+                                                 .setFormats(ZXing::BarcodeFormat::QRCode)
+                                                 .setBinarizer(ZXing::Binarizer::FixedThreshold));
             const std::string& qrcodeText = result.text();
             if (qrcodeText.size() < 85)
             {
@@ -93,8 +93,10 @@ void QRCodeForScreen::LoginOfficial()
                     mtx.unlock();
                     return;
                 }
-                if (ScanQRLogin(scanUrl.data(), ticket, gameType))
+                std::string pUrl = PandaScanQRCode(scanUrl.data(), ticket, gameType);
+                if (!pUrl.empty())
                 {
+                    passportUrl = pUrl;
                     lastTicket = ticket;
                     nlohmann::json config = nlohmann::json::parse(m_config->getConfig());
                     if (config["auto_login"])
@@ -114,7 +116,6 @@ void QRCodeForScreen::LoginOfficial()
                 mtx.unlock();
             }
         });
-        std::this_thread::sleep_for(std::chrono::milliseconds(DELAYED));
         screenshotdxgi.doneWithFrame();
     }
     delete[] mBuffer;
@@ -136,15 +137,16 @@ void QRCodeForScreen::LoginBH3BiliBili()
     {
         screenshotdxgi.getFrame(100);
         screenshotdxgi.copyFrameToBuffer(&mBuffer, mBufferSize);
-        cv::Mat img;
-        cv::resize(cv::Mat(h, w, CV_8UC4, mBuffer), img, { 1280, 720 });
+        cv::Mat img = cv::Mat(h, w, CV_8UC4, mBuffer).clone();
 #ifndef SHOW
         cv::imshow("Video_Stream", img);
         cv::waitKey(1);
 #endif
         threadPool.tryStart([&, img = std::move(img)]() {
             auto result = ZXing::ReadBarcode({ img.data, img.cols, img.rows, ZXing::ImageFormat::BGRA, static_cast<int>(img.step) },
-                ZXing::ReaderOptions().setFormats(ZXing::BarcodeFormat::QRCode));
+                                             ZXing::ReaderOptions()
+                                                 .setFormats(ZXing::BarcodeFormat::QRCode)
+                                                 .setBinarizer(ZXing::Binarizer::FixedThreshold));
             const std::string& qrcodeText = result.text();
             if (qrcodeText.size() < 85)
             {
@@ -187,7 +189,6 @@ void QRCodeForScreen::LoginBH3BiliBili()
                 mtx.unlock();
             }
         });
-        std::this_thread::sleep_for(std::chrono::milliseconds(DELAYED));
         screenshotdxgi.doneWithFrame();
     }
     delete[] mBuffer;
@@ -200,8 +201,12 @@ void QRCodeForScreen::continueLastLogin()
         using enum ServerType;
     case Official:
     {
-        bool b = ConfirmQRLogin(confirmUrl, uid, gameToken, lastTicket, gameType);
-        if (b)
+        if (!QRCodeLogin<QRLoginAction::Scan>(stoken, mid, passportUrl))
+        {
+            Q_EMIT loginResults(ScanRet::FAILURE_2);
+            break;
+        }
+        if (QRCodeLogin<QRLoginAction::Confirm>(stoken, mid, passportUrl))
         {
             Q_EMIT loginResults(ScanRet::SUCCESS);
         }
@@ -213,7 +218,7 @@ void QRCodeForScreen::continueLastLogin()
     break;
     case BH3_BiliBili:
     {
-        ret = scanConfirm(lastTicket, uid, gameToken, m_name);
+        ret = scanConfirm(lastTicket, uid, stoken, m_name);
         Q_EMIT loginResults(ret);
     }
     break;

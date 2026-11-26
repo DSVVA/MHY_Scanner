@@ -77,7 +77,7 @@ private:
     QLabel* QRCodelabel{};
     QLabel* Prompt{};
     QTimer* QrcodeTimer;
-    std::string ticket;
+    std::string m_ticket;
     std::atomic_bool AllowDrawQRCode{};
 
     void InitTabs2();

@@ -523,25 +523,25 @@ void WindowLogin::StartQRCodeLogin()
         QRCodeQImage.fill(255);
         QRCodelabel->setText("二维码加载中");
         AllowDrawQRCode.store(false);
-        const std::string qrcodeString{ GetLoginQrcodeUrl() };
-        ticket = std::string{ qrcodeString.data() + qrcodeString.size() - 24, 24 };
-        QrcodeMat = createQrCodeToCvMat(qrcodeString);
+        const auto [ret, ticket, qrcodeUrl] = GetLoginQrcodeUrl();
+        m_ticket = ticket;
+        QrcodeMat = createQrCodeToCvMat(qrcodeUrl);
         QRCodeQImage = CV_8UC1_MatToQImage(QrcodeMat);
         if (AllowDrawQRCode.load())
         {
             return;
         }
         QRCodelabel->setPixmap(QPixmap::fromImage(QRCodeQImage));
-        emit StartQRCodeTimer();
+        Q_EMIT StartQRCodeTimer();
     });
 }
 
 void WindowLogin::CheckQRCodeLoginState()
 {
-    auto [state, uid, game_token] = GetQRCodeState(ticket);
+    auto [state, uid, mid, stoken] = GetQRCodeState(m_ticket);
     switch (state)
     {
-    case LoginQRCodeState::Init:
+    case LoginQRCodeState::Created:
     {
     }
     break;
@@ -552,24 +552,16 @@ void WindowLogin::CheckQRCodeLoginState()
     break;
     case LoginQRCodeState::Confirmed:
     {
-        auto [code, mid, stoken] = GetStokenByGameToken(uid, game_token);
-        if (code == 0)
-        {
-            std::string name{ getMysUserName(uid) };
-            emit AddUserInfo(name, stoken, uid, mid, "官服");
-            QRCodelabel->setText("登录成功！");
-            emit QrcodeLoginResult(true);
-        }
-        else
-        {
-            emit showMessagebox("获取STOKEN失败！");
-        }
+        std::string name{ getMysUserName(uid) };
+        Q_EMIT AddUserInfo(name, stoken, uid, mid, "官服");
+        QRCodelabel->setText("登录成功！");
+        Q_EMIT QrcodeLoginResult(true);
         return;
     }
     break;
     case LoginQRCodeState::Expired:
     {
-        emit QrcodeLoginResult(false);
+        Q_EMIT QrcodeLoginResult(false);
         return;
     }
     break;

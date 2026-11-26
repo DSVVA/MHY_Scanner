@@ -20,8 +20,8 @@ public:
     ~QRCodeForScreen();
     Q_DISABLE_COPY_MOVE(QRCodeForScreen)
 
-    void setLoginInfo(const std::string& uid, const std::string& token);
-    void setLoginInfo(const std::string& uid, const std::string& token, const std::string& name);
+    void setLoginInfo1(const std::string& uid, const std::string& mid, const std::string& token);
+    void setLoginInfo(const std::string& uid, const std::string& stoken, const std::string& name);
     void setServerType(const ServerType servertype);
     void continueLastLogin();
     void run();

@@ -2,7 +2,7 @@
 
 <div align="center">
 
-[![GitHub stars](https://img.shields.io/github/stars/Theresa-0328/MHY_Scanner?color=blue&style=for-the-badge)](https://github.com/Theresa-0328/MHY_Scanner/stargazers)
+[![GitHub stars](https://img.shields.io/github/stars/DSVVA/MHY_Scanner?color=blue&style=for-the-badge)](https://github.com/DSVVA/MHY_Scanner/stargazers)
 </div>
 
 ### **版本 - v1.1.15**
@@ -23,7 +23,7 @@
 | BiliBili |       |         |        |
 
 ## 使用说明
-[点击Releases](https://github.com/Theresa-0328/MHY_Scanner/releases) 选择最新版本下载解压
+[点击Releases](https://github.com/DSVVA/MHY_Scanner/releases) 选择最新版本下载解压
 
 [点击下载安装Visual C++ 运行时库](https://aka.ms/vs/17/release/vc_redist.x64.exe)，详细解释查看[Microsoft官方文档](https://learn.microsoft.com/zh-cn/cpp/windows/latest-supported-vc-redist?view=msvc-170)。
 
@@ -52,7 +52,7 @@
 请参考CI/CD工作流
 
 ## 相关项目
-- [KuRo_Scanner](https://github.com/Theresa-0328/KuRo_Scanner) – 鸣潮扫码器
+- [KuRo_Scanner](https://github.com/DSVVA/KuRo_Scanner) – 鸣潮扫码器
 
 ## 参考和感谢
 - [HonkaiScanner](https://github.com/HonkaiScanner)
