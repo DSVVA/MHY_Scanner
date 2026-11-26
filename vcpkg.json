@@ -1,6 +1,6 @@
 {
 	"name": "mhy-scanner",
-	"version": "1.1.15",
+	"version": "1.16.0",
 	"builtin-baseline": "57987637aac17d62bac535bc839baca3754490e6",
 	"dependencies": [
 		{
