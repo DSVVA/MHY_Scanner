@@ -5,7 +5,7 @@
 [![GitHub stars](https://img.shields.io/github/stars/DSVVA/MHY_Scanner?color=blue&style=for-the-badge)](https://github.com/DSVVA/MHY_Scanner/stargazers)
 </div>
 
-### **版本 - v1.16.0**
+### **版本 - v1.16.1**
 
 ## 说明
 本项目为免费开源项目，用于学习和研究，禁止商业化用途。
